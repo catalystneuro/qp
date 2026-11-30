@@ -5,6 +5,9 @@ import AnswerFeedback, { type Feedback } from "./AnswerFeedback";
 import ToolCall from "./ToolCall";
 import "./Transcript.css";
 
+// Helpful and Not helpful stay hidden until the feedback is collected and read.
+const SHOW_ANSWER_FEEDBACK = false;
+
 const AssistantMessageItem: FunctionComponent<{
   message: ChatMessage & { role: "assistant" };
   allToolMessages: ChatMessage[];
@@ -22,7 +25,7 @@ const AssistantMessageItem: FunctionComponent<{
         />
       )}
 
-      {!inProgress && !message.tool_calls && (
+      {SHOW_ANSWER_FEEDBACK && !inProgress && !message.tool_calls && (
         <AnswerFeedback
           feedback={message.feedback}
           onFeedbackUpdate={onFeedbackUpdate}
