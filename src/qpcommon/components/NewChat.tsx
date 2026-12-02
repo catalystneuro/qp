@@ -9,8 +9,8 @@ interface NewChatProps {
   lead?: ReactNode;
   prompts: string[];
   onPrompt: (prompt: string) => void;
-  /** The message box, between the title and the prompts. */
-  children: ReactNode;
+  /** The message box, between the title and the prompts; left out where the box is pinned below. */
+  children?: ReactNode;
 }
 
 /** A new chat, laid out like Neurosift's Home: title, message box, then prompts. */

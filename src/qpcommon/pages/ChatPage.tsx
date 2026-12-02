@@ -487,6 +487,12 @@ const ChatPage: FunctionComponent<ChatPageProps> = ({
     !jupyterConnectivity.jupyterServerIsAvailable;
 
   const newChatAction = { label: "New chat", onClick: handleNewChat };
+  const newChatProps = {
+    title: preferences.emptyStateTitle ?? `Ask ${preferences.assistantName}`,
+    lead: preferences.emptyStateLead ?? preferences.assistantDisplayInfo,
+    prompts: preferences.suggestedPrompts,
+    onPrompt: handleSuggestedPromptClick,
+  };
   // Try again resends the question only while no answer to it has arrived.
   const questionLast = chat.messages[chat.messages.length - 1]?.role === "user";
   const transcriptState = (
@@ -571,8 +577,9 @@ const ChatPage: FunctionComponent<ChatPageProps> = ({
           </InlineMessage>
         )}
         <InlineMessage status="info">
-          Conversations are saved to help develop {preferences.assistantName}.
-          Don’t share personal or sensitive information.
+          Conversations are saved to help develop{" "}
+          {preferences.productName ?? preferences.assistantName}. Don’t share
+          personal or sensitive information.
         </InlineMessage>
       </div>
     </div>
@@ -641,21 +648,17 @@ const ChatPage: FunctionComponent<ChatPageProps> = ({
           </div>
         )}
 
-        {isEmpty ? (
+        {isEmpty && !isEmbedded ? (
           <main className="chat-main chat-main--new">
-            <NewChat
-              title={
-                preferences.emptyStateTitle ??
-                `Ask ${preferences.assistantName}`
-              }
-              lead={
-                preferences.emptyStateLead ?? preferences.assistantDisplayInfo
-              }
-              prompts={preferences.suggestedPrompts}
-              onPrompt={handleSuggestedPromptClick}
-            >
-              {composer}
-            </NewChat>
+            <NewChat {...newChatProps}>{composer}</NewChat>
+          </main>
+        ) : isEmpty ? (
+          // In a side panel the box stays pinned at the bottom, as in a conversation.
+          <main className="chat-main">
+            <div className="conversation-area">
+              <NewChat {...newChatProps} />
+            </div>
+            {composer}
           </main>
         ) : (
           <main className="chat-main">

@@ -141,6 +141,31 @@
   padding-block: var(--space-4);
 }
 
+/* A new chat in the panel reads top down: title, lead and prompts, with the box pinned below. */
+.chat-page--embedded .new-chat {
+  align-content: start;
+  gap: var(--space-6);
+  inline-size: 100%;
+  margin: 0;
+}
+
+.chat-page--embedded .new-chat-hero {
+  gap: var(--space-1);
+  max-inline-size: none;
+  margin: 0;
+  text-align: start;
+}
+
+.chat-page--embedded .new-chat-title {
+  font: var(--type-h4);
+  letter-spacing: var(--type-h4-letter-spacing);
+}
+
+.chat-page--embedded .new-chat-lead {
+  font: var(--type-body-sm);
+  letter-spacing: var(--type-body-sm-letter-spacing);
+}
+
 .chat-page--embedded .chat-footer {
   flex-wrap: nowrap;
   gap: var(--space-2);
