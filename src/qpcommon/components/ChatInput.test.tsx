@@ -7,7 +7,7 @@ const renderInput = (props: Partial<Parameters<typeof ChatInput>[0]>) => {
   const onSubmit = vi.fn();
   render(
     <ChatInput
-      label="Ask Neurosift Chat"
+      label="Ask Neurosift"
       value="Hello"
       onChange={() => {}}
       onSubmit={onSubmit}
@@ -16,7 +16,7 @@ const renderInput = (props: Partial<Parameters<typeof ChatInput>[0]>) => {
   );
   return {
     onSubmit,
-    field: screen.getByRole("textbox", { name: "Ask Neurosift Chat" }),
+    field: screen.getByRole("textbox", { name: "Ask Neurosift" }),
   };
 };
 

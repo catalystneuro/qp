@@ -62,10 +62,33 @@
   min-block-size: 0;
 }
 
-/* A new chat centers its column in the page, as Neurosift's Home does. */
+/* A new chat centers its column in the page. */
 .chat-main--new {
   padding: var(--space-8) var(--space-4);
   overflow-y: auto;
+}
+
+/* Full page, a new chat sits on the same light gradient as Neurosift's Home, footer included. */
+.chat-page:not(.chat-page--embedded) .chat-container:has(> .chat-main--new) {
+  background: linear-gradient(
+    120.8deg,
+    var(--surface-panel) 4%,
+    color-mix(in srgb, var(--surface-page) 97%, var(--text-link)) 67%
+  );
+}
+
+.chat-page:not(.chat-page--embedded) .chat-main--new + .chat-footer {
+  padding-block: var(--space-3);
+  border-block-start: 0;
+}
+
+/* Under the box: the keys helper 12px below it, then the notices 4px apart. */
+.chat-main--new .chat-input {
+  gap: var(--space-3);
+}
+
+.chat-main--new :is(.chat-composer, .chat-notice) {
+  gap: var(--space-1);
 }
 
 .chat-composer,

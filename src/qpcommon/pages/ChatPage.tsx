@@ -522,7 +522,10 @@ const ChatPage: FunctionComponent<ChatPageProps> = ({
   const composer = (
     <div className="chat-composer">
       <ChatInput
-        label={`Ask ${preferences.assistantName}`}
+        label={
+          preferences.messageBoxLabel ?? `Ask ${preferences.assistantName}`
+        }
+        size={isEmpty && !isEmbedded ? "xl" : "lg"}
         value={newPrompt}
         onChange={setNewPrompt}
         onSubmit={handleSubmit}

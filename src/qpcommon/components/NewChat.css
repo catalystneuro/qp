@@ -1,14 +1,17 @@
+/* The title, the box and the prompts, 48px apart, in a 750px column. */
 .new-chat {
   display: grid;
   align-content: center;
-  gap: var(--space-8);
-  inline-size: min(100%, 690px);
+  gap: var(--space-12);
+  inline-size: min(100%, 750px);
   margin: auto;
 }
 
 .new-chat-hero {
   display: grid;
-  gap: var(--space-2);
+  gap: var(--space-3);
+  max-inline-size: 690px;
+  margin-inline: auto;
   text-align: center;
 }
 
