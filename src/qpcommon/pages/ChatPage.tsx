@@ -8,6 +8,7 @@ import {
   useToast,
 } from "@ui";
 import { isPreview } from "../preview";
+import { takeStartQuestion } from "../startQuestion";
 import {
   FunctionComponent,
   useCallback,
@@ -230,6 +231,18 @@ const ChatPage: FunctionComponent<ChatPageProps> = ({
     submitUserMessage(newPrompt.trim());
     setNewPrompt("");
   }, [newPrompt, submitUserMessage, responding]);
+
+  // A question from the address (?q=) starts a new chat: sent if the box could send it, otherwise left in the box.
+  const ready = !!chat && !chatIdProp && chat.messages.length === 0;
+  const canSend =
+    !chatDisabledInfo.isDisabled && !error && !(requiresApiKey && !hasApiKey);
+  useEffect(() => {
+    if (!ready || responding) return;
+    const question = takeStartQuestion();
+    if (!question) return;
+    if (canSend) submitUserMessage(question);
+    else setNewPrompt(question);
+  }, [ready, responding, canSend, submitUserMessage]);
 
   const handleSuggestedPromptClick = useCallback(
     (prompt: string) => {
