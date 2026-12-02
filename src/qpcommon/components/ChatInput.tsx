@@ -17,6 +17,8 @@ interface ChatInputProps {
   disabled?: boolean;
   /** The assistant is answering: the field stays typable and Send is off. */
   working?: boolean;
+  /** Puts the caret in the field on load, for a question carried over from another page. */
+  autoFocus?: boolean;
 }
 
 const ChatInput: FunctionComponent<ChatInputProps> = ({
@@ -26,6 +28,7 @@ const ChatInput: FunctionComponent<ChatInputProps> = ({
   onSubmit,
   disabled = false,
   working = false,
+  autoFocus = false,
 }) => {
   const helperId = useId();
   const canSend = value.trim() !== "" && !disabled && !working;
@@ -68,6 +71,7 @@ const ChatInput: FunctionComponent<ChatInputProps> = ({
           value={value}
           onChange={onChange}
           onKeyDown={sendOnEnter}
+          autoFocus={autoFocus}
           rows={1}
           maxRows={8}
           disabled={disabled}

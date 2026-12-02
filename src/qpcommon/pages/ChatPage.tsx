@@ -232,17 +232,16 @@ const ChatPage: FunctionComponent<ChatPageProps> = ({
     setNewPrompt("");
   }, [newPrompt, submitUserMessage, responding]);
 
-  // A question from the address (?q=) starts a new chat: sent if the box could send it, otherwise left in the box.
+  // A question from the address (?q=) waits in a new chat's message box, beside the suggested prompts, for Send.
   const ready = !!chat && !chatIdProp && chat.messages.length === 0;
-  const canSend =
-    !chatDisabledInfo.isDisabled && !error && !(requiresApiKey && !hasApiKey);
+  const [carriedOver, setCarriedOver] = useState(false);
   useEffect(() => {
-    if (!ready || responding) return;
+    if (!ready) return;
     const question = takeStartQuestion();
     if (!question) return;
-    if (canSend) submitUserMessage(question);
-    else setNewPrompt(question);
-  }, [ready, responding, canSend, submitUserMessage]);
+    setNewPrompt(question);
+    setCarriedOver(true);
+  }, [ready]);
 
   const handleSuggestedPromptClick = useCallback(
     (prompt: string) => {
@@ -513,11 +512,14 @@ const ChatPage: FunctionComponent<ChatPageProps> = ({
   const composer = (
     <div className="chat-composer">
       <ChatInput
+        // Remounts once a carried-over question lands, so autoFocus takes effect.
+        key={carriedOver ? "carried-over" : "new"}
         label={`Ask ${preferences.assistantName}`}
         value={newPrompt}
         onChange={setNewPrompt}
         onSubmit={handleSubmit}
         working={responding}
+        autoFocus={carriedOver}
         disabled={
           chatDisabledInfo.isDisabled ||
           !!error ||
