@@ -178,6 +178,12 @@ const useChat = (
     loadChat();
   }, [loadChat]);
 
+  /** Asks again after a failed answer, when the last message is still the question. */
+  const retryResponse = useCallback(async () => {
+    if (chat.messages[chat.messages.length - 1]?.role !== "user") return;
+    await generateResponse(chat);
+  }, [chat, generateResponse]);
+
   const setChatModel = useCallback((newModel: string) => {
     const modifiedChat = chatReducer(chat, { type: "set_model", model: newModel });
     setChat(modifiedChat);
@@ -204,6 +210,7 @@ const useChat = (
     submitUserMessage,
     loadingChat,
     generateInitialResponse,
+    retryResponse,
     responding,
     partialResponse,
     setChatModel,

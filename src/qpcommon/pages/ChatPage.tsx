@@ -102,6 +102,7 @@ const ChatPage: FunctionComponent<ChatPageProps> = ({
     submitUserMessage,
     loadingChat,
     generateInitialResponse,
+    retryResponse,
     responding,
     partialResponse,
     setChatModel,
@@ -486,6 +487,8 @@ const ChatPage: FunctionComponent<ChatPageProps> = ({
     !jupyterConnectivity.jupyterServerIsAvailable;
 
   const newChatAction = { label: "New chat", onClick: handleNewChat };
+  // Try again resends the question only while no answer to it has arrived.
+  const questionLast = chat.messages[chat.messages.length - 1]?.role === "user";
   const transcriptState = (
     <>
       {chatDisabledInfo.isDisabled && (
@@ -505,15 +508,27 @@ const ChatPage: FunctionComponent<ChatPageProps> = ({
             detail={error}
             actions={[newChatAction]}
           >
-            <p>The chat server is taking no more messages for now.</p>
+            <p>
+              {preferences.assistantName} is taking no more messages for now.
+              Try again in a minute, or start a new chat.
+            </p>
           </Alert>
         ) : (
           <Alert
             status="error"
             title="The answer stopped partway"
             detail={error}
+            actions={
+              questionLast
+                ? [{ label: "Try again", onClick: () => retryResponse() }]
+                : undefined
+            }
           >
-            <p>Your question is kept above.</p>
+            <p>
+              {questionLast
+                ? "Your question is kept, so you can send it again."
+                : "Your question is kept above."}
+            </p>
           </Alert>
         ))}
     </>
@@ -539,7 +554,8 @@ const ChatPage: FunctionComponent<ChatPageProps> = ({
       <div className="chat-notice">
         {needsApiKey && (
           <InlineMessage status="warning">
-            This model needs an OpenRouter API key. Add one in {settingsLink}.
+            This model needs an OpenRouter API key. Add one in {settingsLink},
+            or pick a free model.
           </InlineMessage>
         )}
         {jupyterMissing && (
