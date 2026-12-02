@@ -16,10 +16,11 @@ const suggestedPrompts = [
 ];
 
 const preferences: Preferences = {
-  assistantName: "Neurosift Chat",
+  assistantName: "Neurosift AI",
   emptyStateTitle: "Ask about DANDI, EMBER and OpenNeuro datasets",
   emptyStateLead:
     "Search the archives, read NWB files and make figures, by asking in plain words.",
+  messageBoxLabel: "Ask Neurosift",
   logo: "fold-mark-sm.svg",
   wordmark: "wordmark-sm.svg",
   backLink: {
