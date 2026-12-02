@@ -30,7 +30,7 @@ const ToolPermissionPrompt: FunctionComponent<ToolPermissionPromptProps> = ({
     ]}
   >
     <p>
-      The assistant wants to use the tool: <strong>{toolName}</strong>
+      It uses <code>{toolName}</code>. Allow it this time?
     </p>
   </Alert>
 );
