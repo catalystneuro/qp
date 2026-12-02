@@ -43,6 +43,17 @@
   inline-size: auto;
 }
 
+/* With a wordmark, the mark and lettering keep their drawn sizes, as in Neurosift's app bar. */
+.chat-title-text:has(.chat-title-wordmark) .chat-title-logo {
+  block-size: auto;
+  /* Centered on the wordmark's lowercase letters (18.8448px tall), not its box. */
+  translate: 0 calc(18.8448px * 0.1315);
+}
+
+.chat-title-wordmark {
+  display: block;
+}
+
 /* The page between the top bar and the footer. */
 .chat-main {
   display: flex;

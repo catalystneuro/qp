@@ -20,7 +20,8 @@ const preferences: Preferences = {
   emptyStateTitle: "Ask about DANDI, EMBER and OpenNeuro datasets",
   emptyStateLead:
     "Search the archives, read NWB files and make figures, by asking in plain words.",
-  logo: "neurosift-logo.png",
+  logo: "fold-mark-sm.svg",
+  wordmark: "wordmark-sm.svg",
   backLink: {
     label: "Back to Neurosift",
     href: import.meta.env.VITE_NEUROSIFT_URL || "https://neurosift.app/",
