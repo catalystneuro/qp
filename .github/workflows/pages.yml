@@ -30,7 +30,7 @@ jobs:
       - name: Build Neurosift Chat for GitHub Pages
         env:
           VITE_APP_NAME: neurosift-chat
-          VITE_NEUROSIFT_URL: https://jguerrero-prog.github.io/neurosift/app/
+          VITE_NEUROSIFT_URL: https://v3.neurosift.app/
         # The worker accepts this address (catalystneuro/qp#59), so the preview can chat.
         run: npx vite build --base "/${{ github.event.repository.name }}/"
 
