@@ -44,9 +44,19 @@ describe("ChatInput", () => {
     expect(screen.getByRole("button", { name: "Send" })).toBeDisabled();
   });
 
-  it("keeps the field typable while the assistant works, with Send off", () => {
+  it("keeps the field typable while the assistant works, with Send loading", () => {
     const { onSubmit, field } = renderInput({ working: true });
     expect(field).toBeEnabled();
+    const send = screen.getByRole("button", { name: "Send" });
+    expect(send).toHaveAttribute("aria-busy", "true");
+    fireEvent.keyDown(field, { key: "Enter" });
+    fireEvent.click(send);
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("locks the field and Send for a stopped chat, even with text", () => {
+    const { onSubmit, field } = renderInput({ disabled: true });
+    expect(field).toBeDisabled();
     expect(screen.getByRole("button", { name: "Send" })).toBeDisabled();
     fireEvent.keyDown(field, { key: "Enter" });
     expect(onSubmit).not.toHaveBeenCalled();
