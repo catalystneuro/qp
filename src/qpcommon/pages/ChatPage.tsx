@@ -573,7 +573,20 @@ const ChatPage: FunctionComponent<ChatPageProps> = ({
                     alt=""
                   />
                 )}
-                {preferences.assistantName}
+                {preferences.wordmark ? (
+                  <>
+                    <img
+                      className="chat-title-wordmark"
+                      src={`${import.meta.env.BASE_URL}${preferences.wordmark}`}
+                      alt=""
+                    />
+                    <span className="ns-visually-hidden">
+                      {preferences.assistantName}
+                    </span>
+                  </>
+                ) : (
+                  preferences.assistantName
+                )}
               </h1>
               <Badge status="neutral">Experimental</Badge>
             </div>
