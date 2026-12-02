@@ -77,7 +77,8 @@
   );
 }
 
-.chat-page:not(.chat-page--embedded) .chat-main--new + .chat-footer {
+/* Full page, the footer has no rule above it, on a new chat and in a conversation. */
+.chat-page:not(.chat-page--embedded) .chat-footer {
   padding-block: var(--space-3);
   border-block-start: 0;
 }
@@ -101,18 +102,19 @@
 .chat-main:not(.chat-main--new) > .chat-composer {
   inline-size: min(100% - 2 * var(--space-4), 760px);
   margin-inline: auto;
-  padding-block: var(--space-3);
+  padding-block: var(--space-4);
 }
 
+/* Questions, tool calls and answers, 24px apart in a 760px column. */
 .conversation-area {
   flex: 1;
   min-block-size: 0;
-  padding: var(--space-4) max(var(--space-4), (100% - 760px) / 2);
+  padding: var(--space-8) max(var(--space-4), (100% - 760px) / 2);
   overflow-y: auto;
 }
 
 .conversation-area > * + * {
-  margin-block-start: var(--space-4);
+  margin-block-start: var(--space-6);
 }
 
 /* Room below the last message, so it can scroll to the top of the transcript. */
@@ -133,6 +135,10 @@
 /* In Neurosift's side panel: the panel has the title and actions, and the column is about 400px. */
 .chat-page--embedded .chat-main--new {
   padding: var(--space-4);
+}
+
+.chat-page--embedded .conversation-area {
+  padding-block: var(--space-4);
 }
 
 .chat-page--embedded .chat-footer {

@@ -96,7 +96,7 @@ const COMPONENTS: Components = {
       aria-label="Table"
       tabIndex={0}
     >
-      <table className="ns-table ns-table--compact">{children}</table>
+      <table className="ns-table">{children}</table>
     </div>
   ),
   // GFM's right-aligned columns hold numbers.
