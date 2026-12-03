@@ -95,11 +95,17 @@ const useChat = (
           toolExecutionContext,
         );
         for (const newMessage of newMessages) {
-          modifiedChat = chatReducer(modifiedChat, { type: "add_message", message: newMessage });
+          modifiedChat = chatReducer(modifiedChat, {
+            type: "add_message",
+            message: newMessage,
+          });
           setChat(modifiedChat);
           if (newMessage.role === "assistant") {
             if (newMessage.usage) {
-              modifiedChat = chatReducer(modifiedChat, { type: "increment_usage", usage: newMessage.usage });
+              modifiedChat = chatReducer(modifiedChat, {
+                type: "increment_usage",
+                usage: newMessage.usage,
+              });
               setChat(modifiedChat);
             }
           }
@@ -128,20 +134,17 @@ const useChat = (
         setResponding(false);
       }
     },
-    [
-      chatId,
-      setChatId,
-      preferences,
-      toolsForChat,
-      toolExecutionContext,
-    ],
+    [chatId, setChatId, preferences, toolsForChat, toolExecutionContext],
   );
 
   const submitUserMessage = useCallback(
     async (content: string) => {
       try {
         const userMessage = { role: "user" as const, content };
-        const modifiedChat = chatReducer(chat, { type: "add_message", message: userMessage });
+        const modifiedChat = chatReducer(chat, {
+          type: "add_message",
+          message: userMessage,
+        });
         setChat(modifiedChat);
 
         const updatedChat = {
@@ -184,10 +187,16 @@ const useChat = (
     await generateResponse(chat);
   }, [chat, generateResponse]);
 
-  const setChatModel = useCallback((newModel: string) => {
-    const modifiedChat = chatReducer(chat, { type: "set_model", model: newModel });
-    setChat(modifiedChat);
-  }, [chat]);
+  const setChatModel = useCallback(
+    (newModel: string) => {
+      const modifiedChat = chatReducer(chat, {
+        type: "set_model",
+        model: newModel,
+      });
+      setChat(modifiedChat);
+    },
+    [chat],
+  );
 
   const clearChat = useCallback(() => {
     setChat(emptyChat);
@@ -217,7 +226,7 @@ const useChat = (
     error,
     toolsForChat,
     clearChat,
-    chatDispatch
+    chatDispatch,
   };
 };
 
