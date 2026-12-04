@@ -20,8 +20,14 @@ export type Preferences = {
   emptyStateTitle?: string;
   /** One line under the new chat's title. */
   emptyStateLead?: string;
+  /** What the message box says when empty, and its name; "Ask {assistantName}" when unset. */
+  messageBoxLabel?: string;
+  /** The product the saved-conversations notice names; assistantName when unset. */
+  productName?: string;
   /** An image in public/ shown before the assistant's name. */
   logo?: string;
+  /** Drawn lettering in public/ shown in place of the name, which stays the heading's text. */
+  wordmark?: string;
   /** A link back to the app that opened this assistant, first in the top bar. */
   backLink?: { label: string; href: string };
   suggestedPrompts: string[];

@@ -3,12 +3,12 @@
 # Usage: scripts/sync-ui.sh [path to a flatironinstitute/neurosift clone, default ../neurosift]
 set -euo pipefail
 
-NEUROSIFT_SHA=f2b0796df6f7ac33c457e8299730f9f60a329905
+NEUROSIFT_SHA=731fe0b25b0c0c4100edfb3ae07dea40b142b3b2
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 NEUROSIFT_DIR="${1:-$ROOT/../neurosift}"
 FILES=(src/ui src/css/tokens.css src/css/fonts.css design-system/migration/count.mjs)
 
-git -C "$NEUROSIFT_DIR" fetch --quiet https://github.com/flatironinstitute/neurosift.git main
+git -C "$NEUROSIFT_DIR" fetch --quiet https://github.com/flatironinstitute/neurosift.git main-v3
 STAGE="$(mktemp -d)"
 git -C "$NEUROSIFT_DIR" archive "$NEUROSIFT_SHA" "${FILES[@]}" | tar -x -C "$STAGE"
 

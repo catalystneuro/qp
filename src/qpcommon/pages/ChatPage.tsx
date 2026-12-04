@@ -8,6 +8,7 @@ import {
   useToast,
 } from "@ui";
 import { isPreview } from "../preview";
+import { fullPageHref, isEmbedded, onHostMessage, postToHost } from "../embed";
 import {
   FunctionComponent,
   useCallback,
@@ -101,6 +102,7 @@ const ChatPage: FunctionComponent<ChatPageProps> = ({
     submitUserMessage,
     loadingChat,
     generateInitialResponse,
+    retryResponse,
     responding,
     partialResponse,
     setChatModel,
@@ -413,6 +415,27 @@ const ChatPage: FunctionComponent<ChatPageProps> = ({
       .map((m) => m.message);
   }, [allMessagesIncludingPartialResponse]);
 
+  // Embedded in Neurosift, the host's panel header has New chat and Open in full page.
+  useEffect(
+    () =>
+      isEmbedded
+        ? onHostMessage((message) => {
+            if (message.type === "new-chat") handleNewChat();
+          })
+        : undefined,
+    [handleNewChat],
+  );
+  const messageCount = chat?.messages.length ?? 0;
+  useEffect(() => {
+    if (!isEmbedded) return;
+    const base = import.meta.env.BASE_URL;
+    postToHost({
+      type: "chat",
+      href: fullPageHref(chatId ? `${base}chat/${chatId}` : `${base}chat`),
+      empty: messageCount === 0,
+    });
+  }, [chatId, messageCount]);
+
   if (!chat && loadingChat) {
     return (
       <div className="chat-container">
@@ -464,6 +487,14 @@ const ChatPage: FunctionComponent<ChatPageProps> = ({
     !jupyterConnectivity.jupyterServerIsAvailable;
 
   const newChatAction = { label: "New chat", onClick: handleNewChat };
+  const newChatProps = {
+    title: preferences.emptyStateTitle ?? `Ask ${preferences.assistantName}`,
+    lead: preferences.emptyStateLead ?? preferences.assistantDisplayInfo,
+    prompts: preferences.suggestedPrompts,
+    onPrompt: handleSuggestedPromptClick,
+  };
+  // Try again resends the question only while no answer to it has arrived.
+  const questionLast = chat.messages[chat.messages.length - 1]?.role === "user";
   const transcriptState = (
     <>
       {chatDisabledInfo.isDisabled && (
@@ -483,15 +514,27 @@ const ChatPage: FunctionComponent<ChatPageProps> = ({
             detail={error}
             actions={[newChatAction]}
           >
-            <p>The chat server is taking no more messages for now.</p>
+            <p>
+              {preferences.assistantName} is taking no more messages for now.
+              Try again in a minute, or start a new chat.
+            </p>
           </Alert>
         ) : (
           <Alert
             status="error"
             title="The answer stopped partway"
             detail={error}
+            actions={
+              questionLast
+                ? [{ label: "Try again", onClick: () => retryResponse() }]
+                : undefined
+            }
           >
-            <p>Your question is kept above.</p>
+            <p>
+              {questionLast
+                ? "Your question is kept, so you can send it again."
+                : "Your question is kept above."}
+            </p>
           </Alert>
         ))}
     </>
@@ -500,7 +543,10 @@ const ChatPage: FunctionComponent<ChatPageProps> = ({
   const composer = (
     <div className="chat-composer">
       <ChatInput
-        label={`Ask ${preferences.assistantName}`}
+        label={
+          preferences.messageBoxLabel ?? `Ask ${preferences.assistantName}`
+        }
+        size={isEmpty && !isEmbedded ? "xl" : "lg"}
         value={newPrompt}
         onChange={setNewPrompt}
         onSubmit={handleSubmit}
@@ -514,7 +560,8 @@ const ChatPage: FunctionComponent<ChatPageProps> = ({
       <div className="chat-notice">
         {needsApiKey && (
           <InlineMessage status="warning">
-            This model needs an OpenRouter API key. Add one in {settingsLink}.
+            This model needs an OpenRouter API key. Add one in {settingsLink},
+            or pick a free model.
           </InlineMessage>
         )}
         {jupyterMissing && (
@@ -530,76 +577,88 @@ const ChatPage: FunctionComponent<ChatPageProps> = ({
           </InlineMessage>
         )}
         <InlineMessage status="info">
-          Conversations are saved to help develop {preferences.assistantName}.
-          Don’t share personal or sensitive information.
+          Conversations are saved to help develop{" "}
+          {preferences.productName ?? preferences.assistantName}. Don’t share
+          personal or sensitive information.
         </InlineMessage>
       </div>
     </div>
   );
 
   return (
-    <div className="chat-page">
+    <div className={`chat-page${isEmbedded ? " chat-page--embedded" : ""}`}>
       <div className="chat-container">
-        <div className="chat-title-row">
-          <div className="chat-title">
-            <h1 className="chat-title-text">
-              {preferences.logo && (
-                <img
-                  className="chat-title-logo"
-                  src={`${import.meta.env.BASE_URL}${preferences.logo}`}
-                  alt=""
-                />
+        {!isEmbedded && (
+          <div className="chat-title-row">
+            <div className="chat-title">
+              <h1 className="chat-title-text">
+                {preferences.logo && (
+                  <img
+                    className="chat-title-logo"
+                    src={`${import.meta.env.BASE_URL}${preferences.logo}`}
+                    alt=""
+                  />
+                )}
+                {preferences.wordmark ? (
+                  <>
+                    <img
+                      className="chat-title-wordmark"
+                      src={`${import.meta.env.BASE_URL}${preferences.wordmark}`}
+                      alt=""
+                    />
+                    <span className="ns-visually-hidden">
+                      {preferences.assistantName}
+                    </span>
+                  </>
+                ) : (
+                  preferences.assistantName
+                )}
+              </h1>
+              <Badge status="neutral">Experimental</Badge>
+            </div>
+            <div className="chat-title-actions">
+              {preferences.backLink && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  icon="chevron--left"
+                  href={preferences.backLink.href}
+                >
+                  {preferences.backLink.label}
+                </Button>
               )}
-              {preferences.assistantName}
-            </h1>
-            <Badge status="neutral">Experimental</Badge>
-          </div>
-          <div className="chat-title-actions">
-            {preferences.backLink && (
+              {headerAction("New chat", "add", handleNewChat)}
+              {headerAction("Download", "download", handleDownloadTranscript)}
               <Button
                 variant="ghost"
                 size="sm"
-                icon="chevron--left"
-                href={preferences.backLink.href}
+                icon="logo--github"
+                href="https://github.com/magland/qp"
+                target="_blank"
+                rel="noopener noreferrer"
               >
-                {preferences.backLink.label}
+                Source on GitHub
               </Button>
-            )}
-            {headerAction("New chat", "add", handleNewChat)}
-            {headerAction("Download", "download", handleDownloadTranscript)}
-            <Button
-              variant="ghost"
-              size="sm"
-              icon="logo--github"
-              href="https://github.com/magland/qp"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Source on GitHub
-            </Button>
-            {isEmpty && (
-              <span id={emptyReasonId} className="ns-visually-hidden">
-                {emptyReason}
-              </span>
-            )}
+              {isEmpty && (
+                <span id={emptyReasonId} className="ns-visually-hidden">
+                  {emptyReason}
+                </span>
+              )}
+            </div>
           </div>
-        </div>
+        )}
 
-        {isEmpty ? (
+        {isEmpty && !isEmbedded ? (
           <main className="chat-main chat-main--new">
-            <NewChat
-              title={
-                preferences.emptyStateTitle ??
-                `Ask ${preferences.assistantName}`
-              }
-              lead={
-                preferences.emptyStateLead ?? preferences.assistantDisplayInfo
-              }
-              prompts={preferences.suggestedPrompts}
-              onPrompt={handleSuggestedPromptClick}
-            >
-              {composer}
-            </NewChat>
+            <NewChat {...newChatProps}>{composer}</NewChat>
+          </main>
+        ) : isEmpty ? (
+          // In a side panel the box stays pinned at the bottom, as in a conversation.
+          <main className="chat-main">
+            <div className="conversation-area">
+              <NewChat {...newChatProps} />
+            </div>
+            {composer}
           </main>
         ) : (
           <main className="chat-main">

@@ -43,6 +43,17 @@
   inline-size: auto;
 }
 
+/* With a wordmark, the mark and lettering keep their drawn sizes, as in Neurosift's app bar. */
+.chat-title-text:has(.chat-title-wordmark) .chat-title-logo {
+  block-size: auto;
+  /* Centered on the wordmark's lowercase letters (18.8448px tall), not its box. */
+  translate: 0 calc(18.8448px * 0.1315);
+}
+
+.chat-title-wordmark {
+  display: block;
+}
+
 /* The page between the top bar and the footer. */
 .chat-main {
   display: flex;
@@ -51,10 +62,34 @@
   min-block-size: 0;
 }
 
-/* A new chat centers its column in the page, as Neurosift's Home does. */
+/* A new chat centers its column in the page. */
 .chat-main--new {
   padding: var(--space-8) var(--space-4);
   overflow-y: auto;
+}
+
+/* Full page, a new chat sits on the same light gradient as Neurosift's Home, footer included. */
+.chat-page:not(.chat-page--embedded) .chat-container:has(> .chat-main--new) {
+  background: linear-gradient(
+    120.8deg,
+    var(--surface-panel) 4%,
+    color-mix(in srgb, var(--surface-page) 97%, var(--text-link)) 67%
+  );
+}
+
+/* Full page, the footer has no rule above it, on a new chat and in a conversation. */
+.chat-page:not(.chat-page--embedded) .chat-footer {
+  padding-block: var(--space-3);
+  border-block-start: 0;
+}
+
+/* Under the box: the keys helper 12px below it, then the notices 4px apart. */
+.chat-main--new .chat-input {
+  gap: var(--space-3);
+}
+
+.chat-main--new :is(.chat-composer, .chat-notice) {
+  gap: var(--space-1);
 }
 
 .chat-composer,
@@ -67,18 +102,19 @@
 .chat-main:not(.chat-main--new) > .chat-composer {
   inline-size: min(100% - 2 * var(--space-4), 760px);
   margin-inline: auto;
-  padding-block: var(--space-3);
+  padding-block: var(--space-4);
 }
 
+/* Questions, tool calls and answers, 24px apart in a 760px column. */
 .conversation-area {
   flex: 1;
   min-block-size: 0;
-  padding: var(--space-4) max(var(--space-4), (100% - 760px) / 2);
+  padding: var(--space-8) max(var(--space-4), (100% - 760px) / 2);
   overflow-y: auto;
 }
 
 .conversation-area > * + * {
-  margin-block-start: var(--space-4);
+  margin-block-start: var(--space-6);
 }
 
 /* Room below the last message, so it can scroll to the top of the transcript. */
@@ -94,4 +130,53 @@
   justify-content: center;
   padding: var(--space-1) var(--space-5);
   border-block-start: var(--border-width-1) solid var(--border-subtle);
+}
+
+/* In Neurosift's side panel: the panel has the title and actions, and the column is about 400px. */
+.chat-page--embedded .chat-main--new {
+  padding: var(--space-4);
+}
+
+.chat-page--embedded .conversation-area {
+  padding-block: var(--space-4);
+}
+
+/* A new chat in the panel reads top down: title, lead and prompts, with the box pinned below. */
+.chat-page--embedded .new-chat {
+  align-content: start;
+  gap: var(--space-6);
+  inline-size: 100%;
+  margin: 0;
+}
+
+.chat-page--embedded .new-chat-hero {
+  gap: var(--space-1);
+  max-inline-size: none;
+  margin: 0;
+  text-align: start;
+}
+
+.chat-page--embedded .new-chat-title {
+  font: var(--type-h4);
+  letter-spacing: var(--type-h4-letter-spacing);
+}
+
+.chat-page--embedded .new-chat-lead {
+  font: var(--type-body-sm);
+  letter-spacing: var(--type-body-sm-letter-spacing);
+}
+
+.chat-page--embedded .chat-footer {
+  flex-wrap: nowrap;
+  gap: var(--space-2);
+  justify-content: space-between;
+  padding-inline: var(--space-4);
+}
+
+/* The model and usage give way first, so Settings stays on the line. */
+.chat-page--embedded .usage-display {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

@@ -1,11 +1,5 @@
-import { Button, TextArea } from "@ui";
-import {
-  FunctionComponent,
-  useCallback,
-  useId,
-  type FormEvent,
-  type KeyboardEvent,
-} from "react";
+import { MessageBox } from "@ui";
+import { FunctionComponent, useId } from "react";
 import "./ChatInput.css";
 
 interface ChatInputProps {
@@ -13,12 +7,15 @@ interface ChatInputProps {
   value: string;
   onChange: (value: string) => void;
   onSubmit: () => void;
-  /** Locks the field, for a stopped chat, an error or a missing API key. */
+  /** Locks the box and Send, for a stopped chat, an error or a missing API key. */
   disabled?: boolean;
-  /** The assistant is answering: the field stays typable and Send is off. */
+  /** The assistant is answering: the box stays typable and Send shows loading. */
   working?: boolean;
+  /** Extra large is the new chat's one box; Large is for a conversation and the side panel. */
+  size?: "xl" | "lg";
 }
 
+/** The Message box with the keyboard helper under it. */
 const ChatInput: FunctionComponent<ChatInputProps> = ({
   label,
   value,
@@ -26,60 +23,27 @@ const ChatInput: FunctionComponent<ChatInputProps> = ({
   onSubmit,
   disabled = false,
   working = false,
+  size = "lg",
 }) => {
   const helperId = useId();
-  const canSend = value.trim() !== "" && !disabled && !working;
-
-  const send = useCallback(() => {
-    if (canSend) onSubmit();
-  }, [canSend, onSubmit]);
-
-  const sendOnEnter = useCallback(
-    (event: KeyboardEvent<HTMLTextAreaElement>) => {
-      if (
-        event.key !== "Enter" ||
-        event.shiftKey ||
-        event.nativeEvent.isComposing
-      )
-        return;
-      event.preventDefault();
-      send();
-    },
-    [send],
-  );
-
-  const submit = useCallback(
-    (event: FormEvent) => {
-      event.preventDefault();
-      send();
-    },
-    [send],
-  );
-
   return (
-    <form className="chat-input" onSubmit={submit}>
-      <div className="chat-input-row">
-        <TextArea
-          label={label}
-          hideLabel
-          placeholder={label}
-          size="lg"
-          aria-describedby={helperId}
-          value={value}
-          onChange={onChange}
-          onKeyDown={sendOnEnter}
-          rows={1}
-          maxRows={8}
-          disabled={disabled}
-        />
-        <Button type="submit" variant="primary" size="lg" disabled={!canSend}>
-          Send
-        </Button>
-      </div>
+    <div className="chat-input">
+      <MessageBox
+        label={label}
+        placeholder={label}
+        aria-describedby={helperId}
+        value={value}
+        onChange={onChange}
+        onSend={onSubmit}
+        sending={working}
+        disabled={disabled}
+        size={size}
+        maxRows={8}
+      />
       <p id={helperId} className="chat-input-helper">
         Enter to send, Shift+Enter for a new line
       </p>
-    </form>
+    </div>
   );
 };
 
